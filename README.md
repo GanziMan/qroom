@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StayLabel
 
-## Getting Started
+Photo of an appliance -> numbered button labels in the guest's language -> printable QR sticker -> multilingual guest guide.
+Spec: PRD v1.0 (`prd-4-airbnb-qr-guide.md`). Implementation plan and PR order: see the project's "StayLabel MVP 구현 계획" doc. Deviations from the PRD: `DECISIONS.md`.
 
-First, run the development server:
+## Stack
+
+Next.js 16.5 (App Router, TypeScript strict, Tailwind 4) · Supabase (Auth, Postgres + RLS, Storage) · Polar (MoR, API 2026-10) ·
+Claude Sonnet 5.5 / Haiku 5.5 + Gemini 3.1 Pro (all IDs in `src/lib/ai/models.ts`) · sharp + @resvg/resvg-js · qrcode + pdf-lib.
+
+## Local setup
 
 ```bash
+npm install
+cp .env.example .env.local        # fill in keys
+supabase start && supabase db reset   # applies supabase/migrations/*
+psql "$(supabase status -o env | grep DB_URL | cut -d= -f2- | tr -d '\"')" -v ON_ERROR_STOP=1 -f supabase/tests/credits.sql
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Checks: `npm run lint`, `npm run typecheck`, `npm run build` (also run in CI).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Vercel: Node runtime; analysis runs inside `after()` (300 s default limit). A paid product needs the Vercel Pro plan (Hobby is for non-commercial use).
+- Allow the user agent `Polar/1.0 (+https://polar.sh)` through the Vercel Firewall so Polar's review and webhooks get through.
