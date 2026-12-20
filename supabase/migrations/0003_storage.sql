@@ -1,4 +1,4 @@
--- StayLabel — 0003_storage.sql
+-- Qroom — 0003_storage.sql
 -- All buckets are private. Uploads go through signed upload URLs created on the server;
 -- reads go through the server (service role) or short-lived signed URLs.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values

@@ -1,7 +1,7 @@
-# StayLabel
+# Qroom
 
 Photo of an appliance -> numbered button labels in the guest's language -> printable QR sticker -> multilingual guest guide.
-Spec: PRD v1.0 (`prd-4-airbnb-qr-guide.md`). Implementation plan and PR order: see the project's "StayLabel MVP 구현 계획" doc. Deviations from the PRD: `DECISIONS.md`.
+Spec: PRD v1.0 (`prd-4-airbnb-qr-guide.md`, written under the working name "StayLabel"; the product is now Qroom). Implementation plan and PR order: see the project's "StayLabel MVP 구현 계획" doc. Deviations from the PRD: `DECISIONS.md`.
 
 ## Stack
 

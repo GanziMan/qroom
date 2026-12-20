@@ -1,4 +1,4 @@
--- StayLabel — 0002_domain.sql (PRD v1.0 §5 sections 5-9, with fixes listed in DECISIONS.md)
+-- Qroom — 0002_domain.sql (PRD v1.0 §5 sections 5-9, with fixes listed in DECISIONS.md)
 
 -- 5) 도메인: 숙소 -----------------------------------------------------------
 create table public.properties (

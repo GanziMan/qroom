@@ -6,6 +6,7 @@ Choices that differ from PRD v1.0 (2026-12-20) or that the PRD leaves open. Newe
 
 | Area | PRD | Decision | Why |
 | --- | --- | --- | --- |
+| Product name | StayLabel (working name) | Qroom (code, product names, docs); domain still to be chosen | Owner's decision, 2026-12-20; matches the repository name. |
 | Background jobs | Upstash QStash -> /api/worker | `jobs` table + Next.js `after()` in the request that creates the job; the polling endpoint re-kicks jobs stuck in `running` for > 150 s | Vercel functions (Fluid compute) default to 300 s on every plan and `after()` shares that limit; analysis takes 25-45 s. Removes 3 secrets and signature code. Move to QStash if volume grows. |
 | Claude box format | 0-1000 normalized | Pixel coordinates on the exact image sent (pre-resized with `claudeResizedSize`), converted to 0-1000 in `imageSize.ts` | Anthropic's vision guide: Claude does poorly with normalized coordinates. Gemini keeps 0-1000 `[ymin,xmin,ymax,xmax]`. |
 | Claude JSON | "Return ONLY JSON" + parse retry | `client.messages.parse()` + `output_config.format` with zod schemas (`schemas.ts`) | Structured outputs; Sonnet 5.5 rejects forced `tool_choice` and non-default `temperature`. |

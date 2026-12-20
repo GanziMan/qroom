@@ -1,5 +1,5 @@
 -- ============================================================================
--- StayLabel — 0001_core.sql
+-- Qroom — 0001_core.sql
 -- Based on PRD v1.0 §5 (2026-12-20) with these fixes (see DECISIONS.md):
 --  * RLS enabled on jobs, webhook_events, trial_claims, rate_limits (service role only)
 --  * credit RPCs take explicit ref args; reserve/refund/finalize use distinct idempotency keys
