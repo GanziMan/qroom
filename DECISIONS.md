@@ -93,3 +93,13 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Full refund takes back up to the order's credits, never below a zero balance | Spent credits are not clawed back into a debt. Partial refunds change only the payment status. |
 | Over-limit properties after a downgrade: the oldest N stay writable, the rest are read-only (`property_is_writable`) | Guests keep working; add/analyze/approve/draft/publish return 402 with an upgrade link. Guide autosave is not blocked yet. |
 | `/api/dev/grant?product=` (non-production only) records a fake order through the same RPCs | Lets the paid paths be tested locally without Polar. |
+
+## Landing, pricing, legal (PR 11)
+
+| Decision | Why |
+|---|---|
+| Landing CTA goes to `/try`, not `/login?next=/dashboard/properties/new` | Owner's try-first decision: no sign-in until "Save & get PDF". |
+| Seller name, country and support email live in `src/lib/site.ts`; the email comes from `NEXT_PUBLIC_SUPPORT_EMAIL` | Polar checks they match the checkout. No domain email exists yet, so pages point to `/contact` until it is set. |
+| Policies describe what the code does, not the PRD draft where they differ | No 12-month credit expiry (not implemented); subscription carry-over is one period; processors list only services in use (no QStash/Upstash/Resend/Turnstile). |
+| `npm run check:copy` in CI blocks the PRD §6.3 phrases and the old "StayLabel" name in `src/app`, `src/components` | Polar's automated review scans the site. Terms say "get around logins" instead of "bypass". |
+| Cookie banner only on marketing pages; `hasAnalyticsConsent()` gates analytics (PR 12) | Guest guide pages set no tracking cookies. |
