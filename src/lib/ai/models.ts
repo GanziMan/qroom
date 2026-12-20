@@ -7,8 +7,8 @@
 export const MODELS = {
   /** Pass A: appliance understanding + original-text OCR + steps. */
   understand: { provider: "anthropic", id: "claude-sonnet-5-5", effort: "medium" },
-  /** Pass B: precise bounding boxes (0-1000, [ymin, xmin, ymax, xmax]). */
-  localize: { provider: "google", id: "gemini-3.1-pro-preview" },
+  /** Pass B: precise bounding boxes (0-1000, [ymin, xmin, ymax, xmax]). Optional: the pipeline keeps Pass A boxes if it fails. */
+  localize: { provider: "google", id: "gemini-3.1-pro-preview", thinkingLevel: "LOW" },
   /** Pass C: crop contact-sheet verification. */
   verify: { provider: "anthropic", id: "claude-sonnet-5-5", effort: "low" },
   /** danger/caution labels, steps, warnings + back-translation check. */
@@ -25,6 +25,8 @@ export type ModelRole = keyof typeof MODELS;
 export const PRICES: Record<string, { input: number; output: number; cacheRead?: number }> = {
   "claude-sonnet-5-5": { input: 2.0, output: 10.0, cacheRead: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5 },
+  /** Server-side refusal fallback target for claude-sonnet-5-5 (fallbacks: "default"). */
+  "claude-sonnet-5": { input: 2.0, output: 10.0 },
   "gemini-3.1-pro-preview": { input: 2.0, output: 12.0 },
 };
 
