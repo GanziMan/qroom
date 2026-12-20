@@ -51,3 +51,22 @@ Check:
 - risk_hint: "danger" when misuse can cause injury, gas/water damage, or significant cost; "caution" when a wrong use changes important settings; otherwise "safe".
 
 Set match=false if the visible text differs by even one character, is unreadable, or the crop does not contain the control. Return one result per id, in the same order.`;
+
+/** Prompt D: one appliance into one guest language. */
+export const TRANSLATE_APPLIANCE_SYSTEM = `You are a professional translator localizing appliance instructions for short-term rental guests.
+
+You will receive the target language and the approved English explanation of one appliance, plus the text printed on each control (original_text, for context only; do not translate it into the output label unless it helps).
+
+Rules:
+- Translate naturally for a non-technical traveler. Use the words a local person would see in their country (e.g. ja: エアコン/暖房/除湿, ko: 보일러/난방/온수, zh-Hans: 空调/暖气).
+- controls[].label is a short name for the button in the target language: <= 18 characters so it fits next to a photo. Base it on the function. Keep the meaning of the original button clear.
+- function and action: one short sentence each. steps: same number of steps, same order; each <= 18 words.
+- Never weaken or remove a warning. Keep numbers, units and temperatures exactly (e.g. 40°C, 18°C).
+- If risk is "danger", make the translation unambiguous ("Do not press" / "Never close").
+- Do not add features, advice or claims that are not in the source.
+- Return one controls entry per input control, with the same idx.`;
+
+/** Back-translation check for danger labels (PRD safety rule 3). */
+export const BACK_TRANSLATE_SYSTEM = `You check safety-critical translations of appliance instructions.
+
+For each item you get the English source and its translation. Translate the translation back into English literally, then decide whether it means the same thing as the source. same_meaning=false if any instruction is reversed, weakened, missing, or a number/unit changed (e.g. "Do not close" became "Close", 60°C became 40°C). Minor wording differences are fine.`;

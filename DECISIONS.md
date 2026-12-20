@@ -51,3 +51,13 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Pin numbers drawn with the pixel font, composited by sharp | No font files needed on the server; the badge look gets redone in the design pass. |
 | Approving charges once and issues the QR once; re-publishing after edits re-renders pins only | Hosts fix things (e.g. a wrong label) without paying again or reprinting. |
 | Any edit clears `is_verified` on that label and stale translations | Translations are made from the approved English (PR 7). |
+
+## Guest pages and translations (PR 7)
+
+| Decision | Why |
+|---|---|
+| Appliance guest pages go live when the appliance is approved, before the guide is published | The printed sticker must work as soon as the host prints it; the guide (PR 9) publishes separately. |
+| New properties offer all 8 guest languages by default | Translation is lazy (made on approval and on first visit), so unused languages cost nothing. Hosts narrow the list in settings later. |
+| One Sonnet call per language (Prompt D) + one back-translation call when there are danger labels | Simpler than splitting safe labels to Haiku; per-language cost stays around a cent. A danger label whose back-translation fails shows the English text next to the translation. |
+| Guest pages are ISR (`revalidate = 300`) with `revalidatePath` on approve and on translation | `cacheComponents` is off (see PR 6), so tag-based `revalidateTag` isn't used yet. |
+| PRD's "JS ≤ 15KB" budget is not met by the App Router runtime itself | Pages ship no client components of their own (language switcher is plain links); revisit in the performance/design pass. |
