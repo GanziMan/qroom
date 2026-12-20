@@ -1,9 +1,12 @@
-import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/apiError";
 import type { NormBox } from "@/lib/ai/imageSize";
 import { unconfirmedDanger } from "@/lib/appliances/review";
 import { renderPins } from "@/lib/render/pins";
+import { isGuestLang } from "@/lib/i18n/langs";
+import { translateApplianceNow } from "@/lib/jobs/translateApplianceJob";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -13,6 +16,9 @@ const Body = z.object({ confirmedDanger: z.array(z.number().int()).default([]) }
  * Approve (or re-publish) an appliance: every danger label must be confirmed, then the pin image
  * is rendered, the credit is charged once and the appliance QR is issued once.
  */
+// Background translations run in after() and share this function's time limit.
+export const maxDuration = 300;
+
 export async function POST(request: Request, ctx: RouteContext<"/api/appliances/[id]/approve">) {
   const { id } = await ctx.params;
   const supabase = await supabaseServer();
@@ -60,5 +66,12 @@ export async function POST(request: Request, ctx: RouteContext<"/api/appliances/
   const { result, qr_code } = data[0];
   if (result === "no_credits") return apiError(402, "no_credits", "You're out of credits. Upgrade or buy a credit pack to publish this appliance.");
   if (result !== "ok") return apiError(409, result, "Could not approve this appliance.");
+
+  // Guests see the change now; translations for the property's languages are made in the background.
+  revalidatePath("/g/[guideCode]/[lang]", "page");
+  revalidatePath("/g/[guideCode]/[lang]/a/[code]", "page");
+  const { data: property } = await db.from("properties").select("languages").eq("id", app.property_id).single();
+  const langs = (property?.languages ?? []).filter(isGuestLang).filter((l) => l !== "en");
+  after(() => translateApplianceNow(id, langs));
   return NextResponse.json({ qrCode: qr_code, pinsPath });
 }

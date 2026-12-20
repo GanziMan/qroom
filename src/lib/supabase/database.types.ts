@@ -352,8 +352,14 @@ isOneToOne: false
 "claim_trial_analysis":
 { Args: { "p_global_daily_max": number,"p_ip_daily_max": number,"p_ip_hash": string,"p_user": string }; Returns: string
                            },
+"enqueue_translation":
+{ Args: { "p_appliance": string,"p_lang": string }; Returns: string
+                           },
 "fail_appliance_analysis":
 { Args: { "p_closeup_hint"?: string,"p_cost"?: number,"p_error": string,"p_input_tokens"?: number,"p_job": string,"p_output_tokens"?: number,"p_retry"?: boolean }; Returns: undefined
+                           },
+"fail_job":
+{ Args: { "p_error": string,"p_job": string }; Returns: undefined
                            },
 "finalize_credits":
 { Args: { "p_amount": number,"p_key": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
@@ -386,6 +392,9 @@ isOneToOne: false
                            },
 "save_appliance_review":
 { Args: { "p_appliance": string,"p_labels": Json,"p_name": string,"p_steps": Json,"p_user": string }; Returns: string
+                           },
+"save_appliance_translation":
+{ Args: { "p_cost": number,"p_input_tokens": number,"p_job": string,"p_labels": Json,"p_lang": string,"p_output_tokens": number,"p_steps": Json,"p_summary": Json }; Returns: undefined
                            },
 "start_appliance_analysis":
 { Args: { "p_appliance": string,"p_global_daily_max"?: number,"p_ip_daily_max"?: number,"p_ip_hash"?: string,"p_mode": string,"p_user": string }; Returns: {

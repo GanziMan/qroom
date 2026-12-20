@@ -65,3 +65,16 @@ export const PassCOutput = z.object({
   ),
 });
 export type PassCOutput = z.infer<typeof PassCOutput>;
+
+/** Prompt D output. Arrays instead of id-keyed objects: structured outputs need fixed keys. */
+export const TranslateOutput = z.object({
+  name: z.string(),
+  controls: z.array(z.object({ idx: z.number().int(), label: z.string(), function: z.string(), action: z.string() })),
+  steps: z.array(z.string()),
+  safety_notes: z.array(z.string()),
+});
+export type TranslateOutput = z.infer<typeof TranslateOutput>;
+
+export const BackTranslateOutput = z.object({
+  results: z.array(z.object({ idx: z.number().int(), back_en: z.string(), same_meaning: z.boolean() })),
+});
