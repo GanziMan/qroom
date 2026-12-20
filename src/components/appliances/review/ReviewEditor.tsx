@@ -38,7 +38,7 @@ export function ReviewEditor({
   const [selected, setSelected] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ kind: "error" | "ok"; text: string; upgrade?: boolean } | null>(null);
 
   const numberOf = useMemo(() => {
     const m = new Map(labels.map((l, i) => [l.key, i + 1]));
@@ -132,7 +132,7 @@ export function ReviewEditor({
       if (res.ok) {
         router.refresh();
         setMessage({ kind: "ok", text: status === "ready" ? "Published. Guests see the update now." : "Approved. Your QR code is ready." });
-      } else setMessage({ kind: "error", text: body.message ?? "Could not approve." });
+      } else setMessage({ kind: "error", text: body.message ?? "Could not approve.", upgrade: res.status === 402 });
     }
     setBusy(false);
   }
@@ -285,6 +285,14 @@ export function ReviewEditor({
       {message && (
         <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "text-red-700" : "text-green-700"}>
           {message.text}
+          {message.upgrade && (
+            <>
+              {" "}
+              <a href="/dashboard/upgrade" className="font-medium underline">
+                See plans
+              </a>
+            </>
+          )}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

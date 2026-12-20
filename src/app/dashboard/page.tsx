@@ -31,7 +31,22 @@ export default async function DashboardPage() {
           ))}
         </ul>
       )}
-      {list.length < entitlements.maxProperties && <NewPropertyForm />}
+      {list.length < entitlements.maxProperties ? (
+        <NewPropertyForm />
+      ) : (
+        <p className="text-sm text-neutral-600">
+          Your plan covers {entitlements.maxProperties} {entitlements.maxProperties === 1 ? "property" : "properties"}.
+          {entitlements.maxProperties < 3 && (
+            <>
+              {" "}
+              <Link href="/dashboard/upgrade" className="underline">
+                A 3-property plan
+              </Link>{" "}
+              adds two more.
+            </>
+          )}
+        </p>
+      )}
     </section>
   );
 }

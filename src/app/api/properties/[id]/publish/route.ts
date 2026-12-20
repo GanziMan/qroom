@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/apiError";
+import { readOnlyResponse } from "@/lib/billing/writable";
 import { translateGuideNow } from "@/lib/guide/translateGuideJob";
 import { hostContext } from "@/lib/hostContext";
 import { isGuestLang } from "@/lib/i18n/langs";
@@ -28,6 +29,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/properties/
     .select("id, host_lang, languages, guide_code")
     .maybeSingle();
   if (!property) return apiError(404, "not_found", "Property not found.");
+  const ro = await readOnlyResponse(host.user.id, id);
+  if (ro) return ro;
 
   revalidatePath("/g/[guideCode]/[lang]", "page");
   if (parsed.data.publish) {

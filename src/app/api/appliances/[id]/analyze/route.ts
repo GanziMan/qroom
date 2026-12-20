@@ -1,5 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { apiError } from "@/lib/apiError";
+import { readOnlyResponse } from "@/lib/billing/writable";
 import { MAX_PHOTOS, photoPath } from "@/lib/appliances/paths";
 import { ipHash } from "@/lib/ipHash";
 import { runAnalyzeJob } from "@/lib/jobs/analyzeApplianceJob";
@@ -39,6 +40,10 @@ export async function POST(request: Request, ctx: RouteContext<"/api/appliances/
     .eq("user_id", user.id)
     .maybeSingle();
   if (!app) return apiError(404, "not_found", "Appliance not found.");
+  if (!user.is_anonymous) {
+    const ro = await readOnlyResponse(user.id, app.property_id);
+    if (ro) return ro;
+  }
 
   // Record which photos actually arrived (uploaded straight to Storage with signed URLs).
   if (app.status === "draft" || app.status === "failed") {

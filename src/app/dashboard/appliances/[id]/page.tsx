@@ -12,7 +12,7 @@ import type { EditableLabel } from "@/components/appliances/review/types";
 
 export default async function AppliancePage({ params }: PageProps<"/dashboard/appliances/[id]">) {
   const { id } = await params;
-  const { user } = await getAccount();
+  const { user, plan, credits } = await getAccount();
   const supabase = await supabaseServer();
   const { data: app } = await supabase
     .from("appliances")
@@ -85,6 +85,17 @@ export default async function AppliancePage({ params }: PageProps<"/dashboard/ap
           <h1 className="text-2xl font-semibold">{app.name}</h1>
           <QrPreview url={qrUrl(app.qr_code)} label={qr?.label ?? null} />
           <QrActions code={app.qr_code} />
+          {plan === "free" && credits <= 0 && (
+            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              <p>
+                That&apos;s your free appliance labels used. Your next machine, maybe the washing machine, is one photo away. Unlock more labels and
+                remove the watermark: $9/month, or <strong>$29 once</strong> as a founding host.
+              </p>
+              <Link href="/dashboard/upgrade" className="mt-1 inline-block font-medium underline">
+                See plans
+              </Link>
+            </div>
+          )}
           <Link href={`/dashboard/properties/${app.property_id}/print`} className="text-sm underline">
             Print stickers
           </Link>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/apiError";
+import { readOnlyResponse } from "@/lib/billing/writable";
 import { MAX_PHOTOS, photoPath } from "@/lib/appliances/paths";
 import { GUEST_LANGS } from "@/lib/appliances/types";
 import { entitlementsFor } from "@/lib/billing/entitlements";
@@ -56,6 +57,8 @@ export async function POST(request: Request) {
     if (!propertyId) return apiError(400, "bad_request", "Choose a property first.");
     const { data: property } = await db.from("properties").select("id").eq("id", propertyId).eq("user_id", user.id).maybeSingle();
     if (!property) return apiError(404, "not_found", "Property not found.");
+    const ro = await readOnlyResponse(user.id, propertyId);
+    if (ro) return ro;
     const [{ data: profile }, { count }] = await Promise.all([
       db.from("profiles").select("plan, plan_expires_at").eq("id", user.id).maybeSingle(),
       db.from("appliances").select("id", { count: "exact", head: true }).eq("property_id", propertyId),

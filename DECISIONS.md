@@ -80,3 +80,16 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Editor autosaves straight to `guide_sections` from the browser (1s debounce) | RLS already scopes rows to the owner, so no API route per edit. |
 | A trigger marks translations `stale` when a section's title/body/items change, unless the host edited the translation | Guests keep the stale text until the new one is saved; no app code has to remember to invalidate. |
 | Publish translates all offered languages in `after()`; a guest visit with missing or stale sections enqueues one more job | Deduplicated by `enqueue_property_translation`; the host language is never translated. |
+
+## Billing (PR 10)
+
+| Decision | Why |
+|---|---|
+| `/api/checkout` builds the checkout with `polar.checkouts.create` instead of the query-string `Checkout` adapter | The adapter takes `external_customer_id` from the URL; here it is always the signed-in user's id. |
+| Credits are granted on `order.paid` only (purchases, subscription starts and renewals), key `order:{orderId}` | Every paid period produces exactly one order, so one path covers all grants. `subscription.*` events only update the subscription row and the plan. |
+| Webhook route uses `webhooks.validateEvent` directly, dedupes on the `webhook-id` header (`begin_webhook` / `finish_webhook`) | The adapter hides the delivery id. A failed handler returns 500 and the retry reprocesses; every RPC is idempotent. |
+| `profiles.plan` is recomputed in SQL (`recompute_plan`) from paid lifetime orders + live subscriptions | Handles overlaps (e.g. lifetime 1 + Pro 3) and late/out-of-order events; a revoked subscription never comes back. |
+| Renewal carry-over: before a `subscription_cycle` grant, balance above one period's grant expires | PRD: carry over at most one period. |
+| Full refund takes back up to the order's credits, never below a zero balance | Spent credits are not clawed back into a debt. Partial refunds change only the payment status. |
+| Over-limit properties after a downgrade: the oldest N stay writable, the rest are read-only (`property_is_writable`) | Guests keep working; add/analyze/approve/draft/publish return 402 with an upgrade link. Guide autosave is not blocked yet. |
+| `/api/dev/grant?product=` (non-production only) records a fake order through the same RPCs | Lets the paid paths be tested locally without Polar. |

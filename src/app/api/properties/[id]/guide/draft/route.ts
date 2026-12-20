@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/apiError";
+import { readOnlyResponse } from "@/lib/billing/writable";
 import { callClaude, textBlock } from "@/lib/ai/claude";
 import { AiError } from "@/lib/ai/errors";
 import { DRAFT_GUIDE_SYSTEM } from "@/lib/ai/prompts";
@@ -30,6 +31,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/properties/
     .eq("user_id", host.user.id)
     .maybeSingle();
   if (!property) return apiError(404, "not_found", "Property not found.");
+  const ro = await readOnlyResponse(host.user.id, id);
+  if (ro) return ro;
   const { count } = await db.from("guide_sections").select("id", { count: "exact", head: true }).eq("property_id", id);
   if ((count ?? 0) > 0) return apiError(409, "has_sections", "Your guide already has sections.");
   const { data: allowed } = await db.rpc("hit_rate_limit", { p_key: `draft_guide:${host.user.id}`, p_window_seconds: 86_400, p_max: 10 });
