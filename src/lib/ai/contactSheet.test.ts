@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-import { buildContactSheet, pixelText } from "./contactSheet";
+import { buildContactSheet } from "./contactSheet";
+import { pixelText } from "@/lib/render/pixelFont";
 
 test("pixelText draws only known glyphs", () => {
   assert.ok(pixelText("c12", 0, 0, 2).includes("<rect"));
