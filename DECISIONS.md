@@ -71,3 +71,12 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Per-character CJK fallback (host-language font first, then SC/JP/KR) | Han characters differ by locale; e.g. simplified 扫码 is not in the Korean font. |
 | Wi-Fi card reads the guide's wifi section; blank lines until the guide exists (PR 9) | Lets hosts print the poster and cards before writing the guide. |
 | QR rotation keeps the label (A1) and moves the appliance to the new code | The host reprints one sticker; old ones show "This guide has moved". |
+
+## Guidebook (PR 9)
+
+| Decision | Why |
+|---|---|
+| AI draft (Prompt E) only fills an empty guide | A second click never overwrites host edits. Items the model marks `PRIVATE:` (door codes, lockbox) go to a private check-in section, shown only through the arrival link (PR 12). |
+| Editor autosaves straight to `guide_sections` from the browser (1s debounce) | RLS already scopes rows to the owner, so no API route per edit. |
+| A trigger marks translations `stale` when a section's title/body/items change, unless the host edited the translation | Guests keep the stale text until the new one is saved; no app code has to remember to invalidate. |
+| Publish translates all offered languages in `after()`; a guest visit with missing or stale sections enqueues one more job | Deduplicated by `enqueue_property_translation`; the host language is never translated. |

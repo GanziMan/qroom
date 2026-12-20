@@ -7,17 +7,33 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
  * appliances with status 'ready' and is_published, on an active QR code.
  */
 
-export type GuestProperty = { id: string; name: string; guideCode: string; languages: string[]; defaultLang: string };
+export type GuestProperty = {
+  id: string;
+  name: string;
+  guideCode: string;
+  languages: string[];
+  defaultLang: string;
+  hostLang: string;
+  published: boolean;
+};
 
 export async function getGuestProperty(guideCode: string): Promise<GuestProperty | null> {
   const { data } = await supabaseAdmin()
     .from("properties")
-    .select("id, name, guide_code, languages, default_guest_lang, status")
+    .select("id, name, guide_code, languages, default_guest_lang, host_lang, status")
     .eq("guide_code", guideCode)
     .neq("status", "archived")
     .maybeSingle();
   if (!data) return null;
-  return { id: data.id, name: data.name, guideCode: data.guide_code, languages: data.languages, defaultLang: data.default_guest_lang };
+  return {
+    id: data.id,
+    name: data.name,
+    guideCode: data.guide_code,
+    languages: data.languages,
+    defaultLang: data.default_guest_lang,
+    hostLang: data.host_lang,
+    published: data.status === "published",
+  };
 }
 
 export async function listGuestAppliances(propertyId: string, lang: GuestLang) {
@@ -110,4 +126,58 @@ export async function getGuestAppliance(propertyId: string, code: string, lang: 
 function localizedName(summary: unknown, lang: string): string | null {
   const s = summary as Record<string, { name?: string } | undefined>;
   return lang !== "en" ? (s[lang]?.name ?? null) : null;
+}
+
+export type GuestSection = {
+  id: string;
+  kind: string;
+  title: string;
+  body: string | null;
+  items: { label: string; value: string }[];
+};
+
+/**
+ * Public guide sections in the guest's language. Host-language guests read the source.
+ * Others read the translation (a stale one is better than none). `missing` is true when
+ * a section has no current translation yet, so the page can ask for one.
+ */
+export async function listGuestSections(property: GuestProperty, lang: GuestLang): Promise<{ sections: GuestSection[]; missing: boolean }> {
+  if (!property.published) return { sections: [], missing: false };
+  const db = supabaseAdmin();
+  const { data } = await db
+    .from("guide_sections")
+    .select("id, kind, title, body, items, sort_order")
+    .eq("property_id", property.id)
+    .eq("is_visible", true)
+    .eq("is_private", false)
+    .order("sort_order");
+  const source = (data ?? []).map((s) => ({ id: s.id, kind: s.kind, title: s.title, body: s.body, items: toItems(s.items) }));
+  if (lang === property.hostLang || source.length === 0) return { sections: source, missing: false };
+
+  const { data: tr } = await db
+    .from("section_translations")
+    .select("section_id, title, body, items, status")
+    .eq("property_id", property.id)
+    .eq("lang", lang)
+    .in("status", ["ready", "stale"]);
+  const byId = new Map((tr ?? []).map((t) => [t.section_id, t]));
+  let missing = false;
+  const sections = source.map((s) => {
+    const t = byId.get(s.id);
+    if (!t?.title) {
+      missing = true;
+      return s;
+    }
+    if (t.status !== "ready") missing = true;
+    const items = toItems(t.items);
+    return { ...s, title: t.title, body: t.body, items: items.length === s.items.length ? items : s.items };
+  });
+  return { sections, missing };
+}
+
+function toItems(v: unknown): { label: string; value: string }[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((i: { label?: unknown; value?: unknown } | null) =>
+    i && typeof i.label === "string" && typeof i.value === "string" ? [{ label: i.label, value: i.value }] : [],
+  );
 }

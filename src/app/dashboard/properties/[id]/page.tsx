@@ -33,9 +33,14 @@ export default async function PropertyPage({ params }: PageProps<"/dashboard/pro
           All properties
         </Link>
         <h1 className="text-2xl font-semibold">{property.name}</h1>
-        <Link href={`/dashboard/properties/${property.id}/print`} className="text-sm underline">
-          Print stickers, poster and Wi-Fi card
-        </Link>
+        <div className="flex gap-4 text-sm">
+          <Link href={`/dashboard/properties/${property.id}/guide`} className="underline">
+            Guest guide
+          </Link>
+          <Link href={`/dashboard/properties/${property.id}/print`} className="underline">
+            Print stickers, poster and Wi-Fi card
+          </Link>
+        </div>
       </div>
       <ul className="flex flex-col gap-2">
         {appliances.map((a) => (

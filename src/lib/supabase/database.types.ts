@@ -352,6 +352,9 @@ isOneToOne: false
 "claim_trial_analysis":
 { Args: { "p_global_daily_max": number,"p_ip_daily_max": number,"p_ip_hash": string,"p_user": string }; Returns: string
                            },
+"enqueue_property_translation":
+{ Args: { "p_lang": string,"p_property": string }; Returns: string
+                           },
 "enqueue_translation":
 { Args: { "p_appliance": string,"p_lang": string }; Returns: string
                            },
@@ -401,6 +404,9 @@ isOneToOne: false
                            },
 "save_appliance_translation":
 { Args: { "p_cost": number,"p_input_tokens": number,"p_job": string,"p_labels": Json,"p_lang": string,"p_output_tokens": number,"p_steps": Json,"p_summary": Json }; Returns: undefined
+                           },
+"save_section_translations":
+{ Args: { "p_cost": number,"p_input_tokens": number,"p_job": string,"p_lang": string,"p_model": string,"p_output_tokens": number,"p_sections": Json }; Returns: undefined
                            },
 "start_appliance_analysis":
 { Args: { "p_appliance": string,"p_global_daily_max"?: number,"p_ip_daily_max"?: number,"p_ip_hash"?: string,"p_mode": string,"p_user": string }; Returns: {
