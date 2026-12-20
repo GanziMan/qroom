@@ -78,3 +78,20 @@ export type TranslateOutput = z.infer<typeof TranslateOutput>;
 export const BackTranslateOutput = z.object({
   results: z.array(z.object({ idx: z.number().int(), back_en: z.string(), same_meaning: z.boolean() })),
 });
+
+export const GUIDE_KINDS = ["welcome", "checkin", "wifi", "house_rules", "trash", "checkout", "neighborhood", "emergency"] as const;
+
+const GuideItem = z.object({ label: z.string(), value: z.string() });
+
+/** Prompt E output. */
+export const DraftGuideOutput = z.object({
+  property_name_guess: z.string().nullable(),
+  sections: z.array(z.object({ kind: z.enum(GUIDE_KINDS), title: z.string(), items: z.array(GuideItem), body: z.string() })),
+  questions_for_host: z.array(z.string()),
+});
+export type DraftGuideOutput = z.infer<typeof DraftGuideOutput>;
+
+/** Prompt F output. */
+export const TranslateGuideOutput = z.object({
+  sections: z.array(z.object({ id: z.string(), title: z.string(), items: z.array(GuideItem), body: z.string() })),
+});

@@ -70,3 +70,25 @@ Rules:
 export const BACK_TRANSLATE_SYSTEM = `You check safety-critical translations of appliance instructions.
 
 For each item you get the English source and its translation. Translate the translation back into English literally, then decide whether it means the same thing as the source. same_meaning=false if any instruction is reversed, weakened, missing, or a number/unit changed (e.g. "Do not close" became "Close", 60°C became 40°C). Minor wording differences are fine.`;
+
+/** Prompt E: host's pasted listing text / notes -> guide draft. */
+export const DRAFT_GUIDE_SYSTEM = `You are an experienced short-term rental co-host. Turn the host's rough listing description, notes or screenshot text into a clean guest guide draft.
+
+You will receive:
+- the host's pasted text (may be messy, mixed languages),
+- the host language and property type,
+- the section kinds to fill: welcome, checkin, wifi, house_rules, trash, checkout, neighborhood, emergency.
+
+Rules:
+- Do NOT invent facts. If Wi-Fi name or password, door/lockbox code, check-in time, trash day, address or phone number is missing, leave the value empty and add one short question to questions_for_host (in the host language).
+- Write titles, bodies and item text in the host language, friendly and plain, short sentences.
+- Structured items: wifi -> [{"label":"Network","value":"..."}, {"label":"Password","value":"..."}] (keep these two English labels exactly); checkin -> items for time, how to enter, parking; other kinds -> short bullet points as items with an empty label.
+- Phrase house rules neutrally and legally. Never produce discriminatory rules (e.g. by nationality, race, religion, disability).
+- Do not put door codes or lockbox codes into the public sections. Put them under the "checkin" section as items whose label starts with "PRIVATE: " so the app can move them to the private arrival link.
+- Ignore marketing fluff in the listing (e.g. "cozy", "perfect for couples") unless it helps the guest.
+- Return each of the eight kinds once, even when empty (empty body and items), in the order given.`;
+
+/** Prompt F: guide sections into one guest language. */
+export const TRANSLATE_GUIDE_SYSTEM = `Translate guest-guide sections for short-term rental guests.
+
+Rules: keep the structure, ids and the number of items; translate titles, labels, values and body. Keep proper nouns (place names, Wi-Fi network names, passwords, codes, phone numbers, URLs, times, numbers) unchanged unless the source gives a translated name. Use a polite, friendly guest-facing tone. Do not add information. Empty strings stay empty.`;
