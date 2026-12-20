@@ -1,16 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  // Native image/PDF libraries must not be bundled.
+  serverExternalPackages: ["sharp", "@resvg/resvg-js"],
+  // Fonts embedded into sticker/poster PDFs.
+  outputFileTracingIncludes: {
+    "/api/print/**": ["./public/fonts/**"],
   },
 };
 

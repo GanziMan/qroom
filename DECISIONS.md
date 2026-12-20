@@ -1,0 +1,34 @@
+# Decisions
+
+Choices that differ from PRD v1.0 (2026-12-20) or that the PRD leaves open. Newest first.
+
+## 2026-12-20 — Initial plan
+
+| Area | PRD | Decision | Why |
+| --- | --- | --- | --- |
+| Product name | StayLabel (working name) | Qroom (code, product names, docs); domain still to be chosen | Owner's decision, 2026-12-20; matches the repository name. |
+| Background jobs | Upstash QStash -> /api/worker | `jobs` table + Next.js `after()` in the request that creates the job; the polling endpoint re-kicks jobs stuck in `running` for > 150 s | Vercel functions (Fluid compute) default to 300 s on every plan and `after()` shares that limit; analysis takes 25-45 s. Removes 3 secrets and signature code. Move to QStash if volume grows. |
+| Claude box format | 0-1000 normalized | Pixel coordinates on the exact image sent (pre-resized with `claudeResizedSize`), converted to 0-1000 in `imageSize.ts` | Anthropic's vision guide: Claude does poorly with normalized coordinates. Gemini keeps 0-1000 `[ymin,xmin,ymax,xmax]`. |
+| Claude JSON | "Return ONLY JSON" + parse retry | `client.messages.parse()` + `output_config.format` with zod schemas (`schemas.ts`) | Structured outputs; Sonnet 5.5 rejects forced `tool_choice` and non-default `temperature`. |
+| Rate limiting | Upstash Redis + `rate_limits` table | `rate_limits` table + `hit_rate_limit()` RPC only | One fewer service. |
+| Route protection | `middleware.ts` | `src/proxy.ts` | Next.js 16 renamed the convention. |
+| Customer portal | `/api/portal?customerId=` | `CustomerPortal({ getExternalCustomerId })` from the session | Never trust a customer id from the query string. |
+| Signup bonus | Granted on first dashboard load | Granted in `handle_new_user` trigger via `grant_credits` (key `signup_bonus:{uid}`) | Single path, idempotent. |
+| Credit RPCs | Shared key for reserve/refund; `finalize_credits` not idempotent | Action-prefixed keys (`reserve:` / `refund:` / `finalize:`), explicit `ref_type`/`ref_id` args, `finalize` writes a `usage` row | With a shared key the refund silently no-ops; double "Approve" would double-finalize. Covered by `supabase/tests/credits.sql`. |
+| RLS | Off on jobs, webhook_events, trial_claims, rate_limits | Enabled with no policies (service role only) | Tables in `public` without RLS are readable/writable with the anon key via PostgREST. |
+| Label renumbering | `unique(appliance_id, idx)` | Same constraint, `deferrable initially deferred` | Reordering labels in one transaction would otherwise collide. |
+| Scan logging | Insert + `scans_count++` separately | `log_scan()` RPC returns redirect target | Atomic, one round-trip. |
+| QR in PDFs | PNG 1024 px embedded | Vector modules drawn with pdf-lib; PNG/SVG still downloadable | Sharp at any print size, smaller PDFs. |
+| Polar API | `2026-10` | Pin `@polar-sh/sdk/2026-10`; only `external_customer_id` is ever sent | `2027-01` becomes current on 2027-01-11 and rejects requests that send both a Polar id and an external id. |
+
+## Deferred until after launch
+
+Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (numbers only), PostHog beyond 6 core events, inactive-account cleanup cron.
+
+## Sources checked 2026-12-20
+
+- Claude model IDs/prices: Anthropic models table (claude-sonnet-5-5 $2/$10, claude-haiku-5-5 $0.10/$0.50)
+- Gemini: https://ai.google.dev/gemini-api/docs/models/gemini-3.1-pro-preview , https://ai.google.dev/gemini-api/docs/pricing
+- Polar: https://polar.sh/docs/guides/nextjs.md , https://polar.sh/docs/changelog/api.md
+- Next.js 16.5: https://nextjs.org/blog/next-16-5
+- Vercel durations: https://vercel.com/docs/functions/configuring-functions/duration
