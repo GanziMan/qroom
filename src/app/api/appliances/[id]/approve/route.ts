@@ -2,6 +2,7 @@ import { revalidatePath } from "next/cache";
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/apiError";
+import { readOnlyResponse } from "@/lib/billing/writable";
 import type { NormBox } from "@/lib/ai/imageSize";
 import { unconfirmedDanger } from "@/lib/appliances/review";
 import { renderPins } from "@/lib/render/pins";
@@ -39,6 +40,8 @@ export async function POST(request: Request, ctx: RouteContext<"/api/appliances/
     .eq("user_id", user.id)
     .maybeSingle();
   if (!app) return apiError(404, "not_found", "Appliance not found.");
+  const ro = await readOnlyResponse(user.id, app.property_id);
+  if (ro) return ro;
   if (app.status !== "needs_review" && app.status !== "ready") return apiError(409, "not_ready", "This appliance hasn't been analysed yet.");
   if (app.appliance_labels.length === 0) return apiError(400, "no_labels", "Add at least one label before approving.");
 

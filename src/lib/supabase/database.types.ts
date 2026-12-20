@@ -129,14 +129,14 @@ isOneToOne: false
                   ]
                 },"payments": {
                   Row: {
-                    "amount_cents": number | null,"created_at": string,"credits_granted": number,"currency": string | null,"id": string,"product_id": string | null,"product_key": string | null,"product_type": string | null,"provider": string,"provider_customer_id": string | null,"provider_order_id": string | null,"provider_subscription_id": string | null,"raw_payload": Json | null,"refunded_at": string | null,"status": string,"user_id": string
+                    "amount_cents": number | null,"created_at": string,"credits_granted": number,"currency": string | null,"id": string,"product_id": string | null,"product_key": string | null,"product_type": string | null,"provider": string,"provider_checkout_id": string | null,"provider_customer_id": string | null,"provider_order_id": string | null,"provider_subscription_id": string | null,"raw_payload": Json | null,"refunded_at": string | null,"status": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_cents"?: number | null,"created_at"?: string,"credits_granted"?: number,"currency"?: string | null,"id"?: string,"product_id"?: string | null,"product_key"?: string | null,"product_type"?: string | null,"provider"?: string,"provider_customer_id"?: string | null,"provider_order_id"?: string | null,"provider_subscription_id"?: string | null,"raw_payload"?: Json | null,"refunded_at"?: string | null,"status"?: string,"user_id": string
+                    "amount_cents"?: number | null,"created_at"?: string,"credits_granted"?: number,"currency"?: string | null,"id"?: string,"product_id"?: string | null,"product_key"?: string | null,"product_type"?: string | null,"provider"?: string,"provider_checkout_id"?: string | null,"provider_customer_id"?: string | null,"provider_order_id"?: string | null,"provider_subscription_id"?: string | null,"raw_payload"?: Json | null,"refunded_at"?: string | null,"status"?: string,"user_id": string
                   }
                   Update: {
-                    "amount_cents"?: number | null,"created_at"?: string,"credits_granted"?: number,"currency"?: string | null,"id"?: string,"product_id"?: string | null,"product_key"?: string | null,"product_type"?: string | null,"provider"?: string,"provider_customer_id"?: string | null,"provider_order_id"?: string | null,"provider_subscription_id"?: string | null,"raw_payload"?: Json | null,"refunded_at"?: string | null,"status"?: string,"user_id"?: string
+                    "amount_cents"?: number | null,"created_at"?: string,"credits_granted"?: number,"currency"?: string | null,"id"?: string,"product_id"?: string | null,"product_key"?: string | null,"product_type"?: string | null,"provider"?: string,"provider_checkout_id"?: string | null,"provider_customer_id"?: string | null,"provider_order_id"?: string | null,"provider_subscription_id"?: string | null,"raw_payload"?: Json | null,"refunded_at"?: string | null,"status"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -346,6 +346,9 @@ isOneToOne: false
 "begin_job":
 { Args: { "p_job": string }; Returns: boolean
                            },
+"begin_webhook":
+{ Args: { "p_event_id": string,"p_payload": Json,"p_provider": string,"p_type": string }; Returns: boolean
+                           },
 "charge_trial_appliance":
 { Args: { "p_appliance": string,"p_user": string }; Returns: boolean
                            },
@@ -370,6 +373,9 @@ isOneToOne: false
 "finalize_credits":
 { Args: { "p_amount": number,"p_key": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
                            },
+"finish_webhook":
+{ Args: { "p_event_id": string,"p_provider": string }; Returns: undefined
+                           },
 "grant_credits":
 { Args: { "p_amount": number,"p_key": string,"p_reason": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
                            },
@@ -381,8 +387,26 @@ isOneToOne: false
               "appliance_code": string,"default_lang": string,"guide_code": string,"is_active": boolean,"kind": string,"languages": (string)[]
             }[]
                            },
+"plan_rank":
+{ Args: { "p_plan": string }; Returns: number
+                           },
+"property_is_writable":
+{ Args: { "p_max": number,"p_property": string,"p_user": string }; Returns: boolean
+                           },
 "random_code":
 { Args: { "p_len"?: number }; Returns: string
+                           },
+"recompute_plan":
+{ Args: { "p_user": string }; Returns: string
+                           },
+"record_order_refund":
+{ Args: { "p_full": boolean,"p_order_id": string }; Returns: string
+                           },
+"record_paid_order":
+{ Args: { "p_amount_cents": number,"p_billing_reason": string,"p_checkout_id": string,"p_credits": number,"p_currency": string,"p_customer_id": string,"p_order_id": string,"p_payload": Json,"p_product_id": string,"p_product_key": string,"p_product_type": string,"p_subscription_id": string,"p_user": string }; Returns: string
+                           },
+"record_subscription":
+{ Args: { "p_cancel_at_period_end": boolean,"p_period_end": string,"p_period_start": string,"p_product_id": string,"p_product_key": string,"p_status": string,"p_subscription_id": string,"p_user": string }; Returns: string
                            },
 "refund_credits":
 { Args: { "p_amount": number,"p_key": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined

@@ -33,3 +33,7 @@ export function polarProductId(key: ProductKey): string {
 export function productByPolarId(polarId: string): Product | undefined {
   return Object.values(PRODUCTS).find((p) => process.env[p.envVar] === polarId);
 }
+
+export function isProductKey(v: unknown): v is ProductKey {
+  return typeof v === "string" && Object.hasOwn(PRODUCTS, v);
+}

@@ -10,7 +10,7 @@ type Phase =
   | { step: "pick" }
   | { step: "working"; label: string }
   | { step: "done"; applianceId: string }
-  | { step: "failed"; message: string; hint?: string | null; applianceId?: string };
+  | { step: "failed"; message: string; hint?: string | null; applianceId?: string; upgrade?: boolean };
 
 const HOST_LANGS = [
   ["en", "English"],
@@ -54,7 +54,7 @@ export function ApplianceUploader({
           body: JSON.stringify({ propertyId, name, hostLang, photoCount: blobs.length }),
         });
         const body = await res.json();
-        if (!res.ok) return setPhase({ step: "failed", message: body.message });
+        if (!res.ok) return setPhase({ step: "failed", message: body.message, upgrade: res.status === 402 });
         applianceId = body.applianceId as string;
         setPhase({ step: "working", label: "Uploading…" });
         for (const [i, u] of (body.uploads as { path: string; token: string }[]).entries()) {
@@ -67,7 +67,7 @@ export function ApplianceUploader({
       const start = await fetch(`/api/appliances/${applianceId}/analyze`, { method: "POST" });
       if (!start.ok) {
         const body = await start.json().catch(() => ({}));
-        return setPhase({ step: "failed", message: body.message ?? "Could not start the analysis.", applianceId });
+        return setPhase({ step: "failed", message: body.message ?? "Could not start the analysis.", applianceId, upgrade: start.status === 402 });
       }
 
       const deadline = Date.now() + 4 * 60_000;
@@ -107,6 +107,11 @@ export function ApplianceUploader({
         <div role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
           <p>{phase.message}</p>
           {phase.hint && <p className="mt-1">Tip: {phase.hint}</p>}
+          {phase.upgrade && (
+            <a href="/dashboard/upgrade" className="mt-2 inline-block font-medium underline">
+              See plans
+            </a>
+          )}
         </div>
       )}
       <label className="flex flex-col gap-1">

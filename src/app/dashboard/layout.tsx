@@ -21,7 +21,14 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <span className="rounded-full bg-neutral-100 px-2.5 py-1" title="Each appliance label uses 1 credit">
             {account.credits} {account.credits === 1 ? "credit" : "credits"}
           </span>
-          <span className="text-neutral-600">{PLAN_LABEL[account.plan]}</span>
+          <Link href="/dashboard/account" className="text-neutral-600 underline">
+            {PLAN_LABEL[account.plan]}
+          </Link>
+          {account.plan === "free" && (
+            <Link href="/dashboard/upgrade" className="font-medium underline">
+              Upgrade
+            </Link>
+          )}
           <form action="/auth/signout" method="post">
             <button type="submit" className="text-neutral-600 underline">
               Sign out
