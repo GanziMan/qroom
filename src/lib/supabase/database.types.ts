@@ -355,6 +355,9 @@ isOneToOne: false
 "enqueue_translation":
 { Args: { "p_appliance": string,"p_lang": string }; Returns: string
                            },
+"ensure_guide_qr":
+{ Args: { "p_property": string,"p_user": string }; Returns: string
+                           },
 "fail_appliance_analysis":
 { Args: { "p_closeup_hint"?: string,"p_cost"?: number,"p_error": string,"p_input_tokens"?: number,"p_job": string,"p_output_tokens"?: number,"p_retry"?: boolean }; Returns: undefined
                            },
@@ -386,6 +389,9 @@ isOneToOne: false
                            },
 "revoke_credits":
 { Args: { "p_amount": number,"p_key": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
+                           },
+"rotate_qr":
+{ Args: { "p_code": string,"p_user": string }; Returns: string
                            },
 "save_appliance_analysis":
 { Args: { "p_job": string,"p_result": Json }; Returns: undefined

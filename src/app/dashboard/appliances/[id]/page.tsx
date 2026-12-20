@@ -5,6 +5,7 @@ import { qrUrl } from "@/lib/appUrl";
 import { analysisErrorMessage } from "@/lib/appliances/errors";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
+import { QrActions } from "@/components/appliances/QrActions";
 import { QrPreview } from "@/components/appliances/QrPreview";
 import { ReviewEditor } from "@/components/appliances/review/ReviewEditor";
 import type { EditableLabel } from "@/components/appliances/review/types";
@@ -83,6 +84,10 @@ export default async function AppliancePage({ params }: PageProps<"/dashboard/ap
         <div className="flex flex-col gap-3">
           <h1 className="text-2xl font-semibold">{app.name}</h1>
           <QrPreview url={qrUrl(app.qr_code)} label={qr?.label ?? null} />
+          <QrActions code={app.qr_code} />
+          <Link href={`/dashboard/properties/${app.property_id}/print`} className="text-sm underline">
+            Print stickers
+          </Link>
           {pinsUrl && (
             // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL from a private bucket
             <img src={pinsUrl} alt={`${app.name} with numbered buttons`} className="w-full rounded-md" />

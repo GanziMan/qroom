@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["sharp", "@resvg/resvg-js"],
   // Fonts embedded into sticker/poster PDFs.
   outputFileTracingIncludes: {
-    "/api/print/**": ["./public/fonts/**"],
+    "/api/print/**": ["./assets/fonts/**"],
   },
 };
 

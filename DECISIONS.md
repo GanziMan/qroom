@@ -61,3 +61,13 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | One Sonnet call per language (Prompt D) + one back-translation call when there are danger labels | Simpler than splitting safe labels to Haiku; per-language cost stays around a cent. A danger label whose back-translation fails shows the English text next to the translation. |
 | Guest pages are ISR (`revalidate = 300`) with `revalidatePath` on approve and on translation | `cacheComponents` is off (see PR 6), so tag-based `revalidateTag` isn't used yet. |
 | PRD's "JS ≤ 15KB" budget is not met by the App Router runtime itself | Pages ship no client components of their own (language switcher is plain links); revisit in the performance/design pass. |
+
+## Print (PR 8)
+
+| Decision | Why |
+|---|---|
+| Fonts in `assets/fonts` (not `public/`), static Noto instances subset with `scripts/build-fonts.py` | ~8MB total instead of ~40MB of variable fonts; traced into the print function only. |
+| Fonts built with no GSUB features, 4-byte glyph padding, OVERLAP_SIMPLE cleared | pdf-lib's fontkit applied `vert` (rotated CJK) and its subsetter dropped glyphs from 1-byte-padded `glyf` data. |
+| Per-character CJK fallback (host-language font first, then SC/JP/KR) | Han characters differ by locale; e.g. simplified 扫码 is not in the Korean font. |
+| Wi-Fi card reads the guide's wifi section; blank lines until the guide exists (PR 9) | Lets hosts print the poster and cards before writing the guide. |
+| QR rotation keeps the label (A1) and moves the appliance to the new code | The host reprints one sticker; old ones show "This guide has moved". |
