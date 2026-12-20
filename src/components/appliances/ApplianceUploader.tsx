@@ -5,6 +5,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { analysisErrorMessage } from "@/lib/appliances/errors";
 import { MAX_PHOTOS } from "@/lib/appliances/paths";
 import { compressImage } from "./compressImage";
+import { track } from "@/lib/analytics";
 
 type Phase =
   | { step: "pick" }
@@ -48,6 +49,7 @@ export function ApplianceUploader({
       if (!applianceId) {
         setPhase({ step: "working", label: "Preparing photos…" });
         const blobs = await Promise.all(files.map((f) => compressImage(f)));
+        track("trial_upload_started", { signedIn: Boolean(propertyId) });
         const res = await fetch("/api/appliances", {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -74,7 +76,10 @@ export function ApplianceUploader({
       while (Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 2500));
         const { data } = await sb.from("appliances").select("status, error, closeup_hint").eq("id", applianceId).single();
-        if (data?.status === "needs_review" || data?.status === "ready") return setPhase({ step: "done", applianceId });
+        if (data?.status === "needs_review" || data?.status === "ready") {
+          track("analysis_completed");
+          return setPhase({ step: "done", applianceId });
+        }
         if (data?.status === "failed") {
           return setPhase({ step: "failed", message: analysisErrorMessage(data.error), hint: data.closeup_hint, applianceId });
         }

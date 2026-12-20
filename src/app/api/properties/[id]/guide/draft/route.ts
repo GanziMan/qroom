@@ -10,6 +10,7 @@ import { draftToSections } from "@/lib/guide/draft";
 import { hostContext } from "@/lib/hostContext";
 import type { Json } from "@/lib/supabase/database.types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/ops/report";
 
 export const maxDuration = 90;
 
@@ -54,7 +55,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/properties/
     });
     draft = r.data;
   } catch (err) {
-    console.error("draft guide failed", err);
+    reportError("draft guide failed", { propertyId: id }, err);
     const msg = err instanceof AiError && err.kind === "refusal" ? "We couldn't use this text. Try the empty template instead." : "The draft didn't work this time. Try again or start from the empty template.";
     return apiError(502, "draft_failed", msg);
   }

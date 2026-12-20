@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { initAnalytics } from "@/lib/analytics";
 
 const KEY = "qroom-consent";
 type Consent = "accepted" | "declined" | null;
@@ -43,7 +44,10 @@ export function CookieBanner() {
         <button type="button" onClick={() => set("declined")} className="rounded-md border px-3 py-1.5">
           Decline
         </button>
-        <button type="button" onClick={() => set("accepted")} className="rounded-md bg-neutral-900 px-3 py-1.5 text-white">
+        <button type="button" onClick={() => {
+            set("accepted");
+            initAnalytics();
+          }} className="rounded-md bg-neutral-900 px-3 py-1.5 text-white">
           Accept
         </button>
       </div>

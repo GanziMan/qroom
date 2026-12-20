@@ -5,6 +5,7 @@ import { sumUsage } from "@/lib/ai/usage";
 import type { GuestLang } from "@/lib/appliances/types";
 import type { Json } from "@/lib/supabase/database.types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/ops/report";
 
 /** Queue and run translations for an appliance (deduplicated in the DB). Safe to call from after(). */
 export async function translateApplianceNow(applianceId: string, langs: GuestLang[]): Promise<void> {
@@ -55,7 +56,7 @@ async function runTranslateJob(jobId: string, lang: GuestLang): Promise<void> {
     if (error) throw error;
     revalidatePath("/g/[guideCode]/[lang]/a/[code]", "page");
   } catch (err) {
-    console.error("translate job failed", { jobId, lang, err });
+    reportError("translate job failed", { jobId, lang }, err);
     await db.rpc("fail_job", { p_job: jobId, p_error: err instanceof Error ? err.message : String(err) });
   }
 }

@@ -4,6 +4,7 @@ import { orderCredits, productKeyFor, subscriptionRowStatus, userIdFrom } from "
 import { PRODUCTS, productByPolarId } from "@/lib/billing/products";
 import type { Json } from "@/lib/supabase/database.types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/ops/report";
 
 const SUBSCRIPTION_EVENTS = new Set([
   "subscription.created",
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
   try {
     await handle(event);
   } catch (err) {
-    console.error("polar webhook failed", { eventId, type: event.type, err });
+    reportError("polar webhook failed", { eventId, type: event.type }, err);
     return NextResponse.json({ error: "processing_failed" }, { status: 500 });
   }
   await db.rpc("finish_webhook", { p_provider: "polar", p_event_id: eventId });

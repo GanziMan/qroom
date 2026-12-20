@@ -7,6 +7,7 @@ import type { CallUsage } from "@/lib/ai/usage";
 import { sumUsage } from "@/lib/ai/usage";
 import type { Json } from "@/lib/supabase/database.types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/ops/report";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -57,7 +58,7 @@ export async function runAnalyzeJob(jobId: string): Promise<void> {
       if (aiUsage) usage = [...usage, aiUsage];
       const code = err instanceof AiError && (err.kind === "refusal" || err.kind === "bad_image") ? err.kind : "failed";
       const retry = !(err instanceof AiError) || err.kind === "api";
-      console.error("analyze job failed", { jobId, round, code, err });
+      reportError("analyze job failed", { jobId, round, code }, err);
       await fail(jobId, code, null, retry, usage);
       if (!retry) return;
       await sleep(3_000);

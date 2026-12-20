@@ -9,6 +9,7 @@ import type { GuestLang } from "@/lib/appliances/types";
 import { LANG_NAMES } from "@/lib/i18n/langs";
 import type { Json } from "@/lib/supabase/database.types";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { reportError } from "@/lib/ops/report";
 
 type Item = { label: string; value: string };
 
@@ -72,7 +73,7 @@ async function run(jobId: string, propertyId: string, lang: GuestLang) {
     if (error) throw error;
     revalidatePath("/g/[guideCode]/[lang]", "page");
   } catch (err) {
-    console.error("guide translation failed", { jobId, lang, err });
+    reportError("guide translation failed", { jobId, lang }, err);
     await db.rpc("fail_job", { p_job: jobId, p_error: err instanceof Error ? err.message : String(err) });
   }
 }
