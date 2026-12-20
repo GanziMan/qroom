@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CONTROL_KINDS, RISKS } from "@/lib/appliances/types";
 import { PinEditor } from "./PinEditor";
 import type { EditableLabel, EditableStep } from "./types";
+import { track } from "@/lib/analytics";
 
 let seq = 0;
 const newKey = () => `k${++seq}`;
@@ -130,6 +131,7 @@ export function ReviewEditor({
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
+        track("appliance_approved", { republish: status === "ready" });
         router.refresh();
         setMessage({ kind: "ok", text: status === "ready" ? "Published. Guests see the update now." : "Approved. Your QR code is ready." });
       } else setMessage({ kind: "error", text: body.message ?? "Could not approve.", upgrade: res.status === 402 });

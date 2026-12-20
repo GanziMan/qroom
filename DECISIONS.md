@@ -103,3 +103,12 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Policies describe what the code does, not the PRD draft where they differ | No 12-month credit expiry (not implemented); subscription carry-over is one period; processors list only services in use (no QStash/Upstash/Resend/Turnstile). |
 | `npm run check:copy` in CI blocks the PRD §6.3 phrases and the old "StayLabel" name in `src/app`, `src/components` | Polar's automated review scans the site. Terms say "get around logins" instead of "bypass". |
 | Cookie banner only on marketing pages; `hasAnalyticsConsent()` gates analytics (PR 12) | Guest guide pages set no tracking cookies. |
+
+## Operations (PR 12)
+
+| Decision | Why |
+|---|---|
+| Private arrival links (`/a/[token]`) are paid-only, expire 23:59 the day after check-out in the property's timezone, and are rendered dynamically with `noindex` | They carry door codes; never cache or index them. Private sections show in the host's language (they are not machine-translated). |
+| Cleanup is one daily Vercel Cron route, not a Supabase scheduled function | Storage deletes need the Storage API; one place for all cleanup. Orphan-upload sweeps are left out: uploads always belong to an appliance row and are removed with it. |
+| Account deletion is refused while a subscription still renews | Otherwise Polar keeps charging a customer we deleted. |
+| Sentry and PostHog load only when their env vars are set; PostHog also needs cookie consent and skips guest pages | Guests never agreed to anything; hosts opt in through the banner. |

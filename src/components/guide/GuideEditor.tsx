@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { track } from "@/lib/analytics";
 
 export type EditorSection = {
   id: string;
@@ -97,6 +98,7 @@ export function GuideEditor({
 
   async function publish(on: boolean) {
     setPublishing(true);
+    if (on) track("guide_published");
     await fetch(`/api/properties/${propertyId}/publish`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ publish: on }) });
     setPublishing(false);
     router.refresh();

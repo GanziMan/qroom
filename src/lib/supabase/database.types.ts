@@ -355,6 +355,9 @@ isOneToOne: false
 "claim_trial_analysis":
 { Args: { "p_global_daily_max": number,"p_ip_daily_max": number,"p_ip_hash": string,"p_user": string }; Returns: string
                            },
+"cleanup_rows":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "enqueue_property_translation":
 { Args: { "p_lang": string,"p_property": string }; Returns: string
                            },
@@ -378,6 +381,9 @@ isOneToOne: false
                            },
 "grant_credits":
 { Args: { "p_amount": number,"p_key": string,"p_reason": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
+                           },
+"has_renewing_subscription":
+{ Args: { "p_user": string }; Returns: boolean
                            },
 "hit_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
@@ -431,6 +437,9 @@ isOneToOne: false
                            },
 "save_section_translations":
 { Args: { "p_cost": number,"p_input_tokens": number,"p_job": string,"p_lang": string,"p_model": string,"p_output_tokens": number,"p_sections": Json }; Returns: undefined
+                           },
+"stale_anonymous_users":
+{ Args: { "p_days": number,"p_limit": number }; Returns: string[]
                            },
 "start_appliance_analysis":
 { Args: { "p_appliance": string,"p_global_daily_max"?: number,"p_ip_daily_max"?: number,"p_ip_hash"?: string,"p_mode": string,"p_user": string }; Returns: {

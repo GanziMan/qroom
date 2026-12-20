@@ -1,4 +1,6 @@
 import { getAccount } from "@/lib/account";
+import { DeleteForm } from "../DeleteForm";
+import { deleteAccount } from "../deleteActions";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata = { title: "Account · Qroom" };
@@ -54,6 +56,11 @@ export default async function AccountPage() {
           ))}
         </ul>
       </div>
+      <DeleteForm
+        action={deleteAccount}
+        title="Delete my account"
+        description="Deletes every property, photo, sticker, QR code and guide page. Printed QR codes stop working. A renewing subscription must be canceled first."
+      />
     </section>
   );
 }

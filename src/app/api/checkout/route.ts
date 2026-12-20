@@ -3,6 +3,7 @@ import { appUrl } from "@/lib/appUrl";
 import { polar } from "@/lib/billing/polar";
 import { isProductKey, polarProductId } from "@/lib/billing/products";
 import { supabaseServer } from "@/lib/supabase/server";
+import { reportError } from "@/lib/ops/report";
 
 /**
  * GET /api/checkout?product=pro_1_m → Polar checkout.
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
     });
     return NextResponse.redirect(checkout.url, 303);
   } catch (err) {
-    console.error("checkout failed", { product, err });
+    reportError("checkout failed", { product }, err);
     return NextResponse.redirect(new URL("/dashboard/upgrade?error=checkout", req.url), 303);
   }
 }
