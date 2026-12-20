@@ -32,3 +32,13 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 - Polar: https://polar.sh/docs/guides/nextjs.md , https://polar.sh/docs/changelog/api.md
 - Next.js 16.5: https://nextjs.org/blog/next-16-5
 - Vercel durations: https://vercel.com/docs/functions/configuring-functions/duration
+
+## AI pipeline details (PR 4)
+
+| Decision | Why |
+|---|---|
+| Pass C failure leaves labels unverified ("not_checked") instead of failing the job | Verification is a safety net; the host still reviews every label, and unverified labels get the "Please check" badge. |
+| Pass C contact-sheet ids drawn with a built-in 5x7 pixel font | No system fonts needed on Vercel; ids are only `c` and digits. |
+| Off-image rule: drop a box only when it lies entirely outside the photo | PRD's "합 < 5" would also drop real tiny controls such as LEDs; clampBox enforces the 15-unit minimum instead. |
+| Risk = max(Pass A risk, Pass C risk_hint) | PRD safety rule: when unsure, go up a level. |
+| Gemini thinking level LOW for Pass B | Box refinement needs little reasoning; re-check with the eval (`--skip-b` compares against no Pass B). |

@@ -1,0 +1,12 @@
+{
+  "host_name": "거실 보일러 조절기",
+  "host_lang": "ko",
+  "photos": ["panel.jpg"],
+  "expected": {
+    "device_type": "thermostat",
+    "controls": [
+      { "text": "난방", "photo_index": 0, "box": { "x": 120, "y": 610, "w": 140, "h": 90 }, "risk": "safe" },
+      { "text": "온수온도", "photo_index": 0, "box": { "x": 300, "y": 610, "w": 160, "h": 90 }, "risk": "danger" }
+    ]
+  }
+}

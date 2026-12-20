@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# eval photos and results (keep real cases in project files, not git)
+/eval/cases/*
+!/eval/cases/example
+/eval/results
