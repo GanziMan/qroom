@@ -27,14 +27,14 @@ isOneToOne: false
                   ]
                 },"appliances": {
                   Row: {
-                    "analysis": Json | null,"analysis_model": string | null,"analyzed_at": string | null,"approved_at": string | null,"brand": string | null,"created_at": string,"detected_lang": string | null,"device_name_en": string | null,"device_type": string | null,"error": string | null,"icon": string | null,"id": string,"is_published": boolean,"model": string | null,"name": string,"photo_height": number | null,"photo_paths": (string)[],"photo_width": number | null,"pins_path": string | null,"primary_photo_index": number,"property_id": string,"qr_code": string | null,"status": string,"steps": NonNullable<Json>,"summary_i18n": NonNullable<Json>,"updated_at": string,"user_id": string,"verification": Json | null
+                    "analysis": Json | null,"analysis_model": string | null,"analyzed_at": string | null,"approved_at": string | null,"brand": string | null,"created_at": string,"detected_lang": string | null,"device_name_en": string | null,"device_type": string | null,"error": string | null,"icon": string | null,"id": string,"is_published": boolean,"is_trial": boolean,"model": string | null,"name": string,"photo_height": number | null,"photo_paths": (string)[],"photo_width": number | null,"pins_path": string | null,"primary_photo_index": number,"property_id": string,"qr_code": string | null,"status": string,"steps": NonNullable<Json>,"summary_i18n": NonNullable<Json>,"updated_at": string,"user_id": string,"verification": Json | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "analysis"?: Json | null,"analysis_model"?: string | null,"analyzed_at"?: string | null,"approved_at"?: string | null,"brand"?: string | null,"created_at"?: string,"detected_lang"?: string | null,"device_name_en"?: string | null,"device_type"?: string | null,"error"?: string | null,"icon"?: string | null,"id"?: string,"is_published"?: boolean,"model"?: string | null,"name": string,"photo_height"?: number | null,"photo_paths"?: (string)[],"photo_width"?: number | null,"pins_path"?: string | null,"primary_photo_index"?: number,"property_id": string,"qr_code"?: string | null,"status"?: string,"steps"?: NonNullable<Json>,"summary_i18n"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"verification"?: Json | null
+                    "analysis"?: Json | null,"analysis_model"?: string | null,"analyzed_at"?: string | null,"approved_at"?: string | null,"brand"?: string | null,"created_at"?: string,"detected_lang"?: string | null,"device_name_en"?: string | null,"device_type"?: string | null,"error"?: string | null,"icon"?: string | null,"id"?: string,"is_published"?: boolean,"is_trial"?: boolean,"model"?: string | null,"name": string,"photo_height"?: number | null,"photo_paths"?: (string)[],"photo_width"?: number | null,"pins_path"?: string | null,"primary_photo_index"?: number,"property_id": string,"qr_code"?: string | null,"status"?: string,"steps"?: NonNullable<Json>,"summary_i18n"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"verification"?: Json | null
                   }
                   Update: {
-                    "analysis"?: Json | null,"analysis_model"?: string | null,"analyzed_at"?: string | null,"approved_at"?: string | null,"brand"?: string | null,"created_at"?: string,"detected_lang"?: string | null,"device_name_en"?: string | null,"device_type"?: string | null,"error"?: string | null,"icon"?: string | null,"id"?: string,"is_published"?: boolean,"model"?: string | null,"name"?: string,"photo_height"?: number | null,"photo_paths"?: (string)[],"photo_width"?: number | null,"pins_path"?: string | null,"primary_photo_index"?: number,"property_id"?: string,"qr_code"?: string | null,"status"?: string,"steps"?: NonNullable<Json>,"summary_i18n"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"verification"?: Json | null
+                    "analysis"?: Json | null,"analysis_model"?: string | null,"analyzed_at"?: string | null,"approved_at"?: string | null,"brand"?: string | null,"created_at"?: string,"detected_lang"?: string | null,"device_name_en"?: string | null,"device_type"?: string | null,"error"?: string | null,"icon"?: string | null,"id"?: string,"is_published"?: boolean,"is_trial"?: boolean,"model"?: string | null,"name"?: string,"photo_height"?: number | null,"photo_paths"?: (string)[],"photo_width"?: number | null,"pins_path"?: string | null,"primary_photo_index"?: number,"property_id"?: string,"qr_code"?: string | null,"status"?: string,"steps"?: NonNullable<Json>,"summary_i18n"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"verification"?: Json | null
                   }
                   Relationships: [
                     {
@@ -335,7 +335,16 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "finalize_credits":
+            "adopt_anonymous_data":
+{ Args: { "p_anon": string,"p_user": string }; Returns: number
+                           },
+"charge_trial_appliance":
+{ Args: { "p_appliance": string,"p_user": string }; Returns: boolean
+                           },
+"claim_trial_analysis":
+{ Args: { "p_global_daily_max": number,"p_ip_daily_max": number,"p_ip_hash": string,"p_user": string }; Returns: string
+                           },
+"finalize_credits":
 { Args: { "p_amount": number,"p_key": string,"p_ref_id": string,"p_ref_type": string,"p_user": string }; Returns: undefined
                            },
 "grant_credits":

@@ -1,0 +1,34 @@
+name: DB
+on:
+  pull_request:
+    paths: ["supabase/**", ".github/workflows/db.yml"]
+  push:
+    branches: [main]
+    paths: ["supabase/**"]
+jobs:
+  migrations-and-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply stub + migrations
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/_supabase_stub.sql
+          for f in supabase/migrations/*.sql; do echo "== $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - name: Run SQL tests
+        run: |
+          for t in supabase/tests/*.sql; do
+            case "$t" in */_*) continue;; esac
+            echo "== $t"; psql -v ON_ERROR_STOP=1 -q -f "$t"
+          done
