@@ -20,9 +20,13 @@ export function LoginForm({ next }: { next: string }) {
     return u.toString();
   };
 
+  // If the visitor has an anonymous trial, remember it so it can be moved into the account.
+  const rememberTrial = () => fetch("/api/auth/link-start", { method: "POST" }).catch(() => undefined);
+
   async function signInWithGoogle() {
     setBusy(true);
     setError(null);
+    await rememberTrial();
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: callbackUrl() },
@@ -37,6 +41,7 @@ export function LoginForm({ next }: { next: string }) {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    await rememberTrial();
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email: email.trim(),
       options: { shouldCreateUser: true, emailRedirectTo: callbackUrl() },
@@ -56,6 +61,7 @@ export function LoginForm({ next }: { next: string }) {
       setError("That code didn't work. Check the latest email and try again.");
       return;
     }
+    await fetch("/api/auth/adopt", { method: "POST" }).catch(() => undefined);
     router.replace(next);
     router.refresh();
   }

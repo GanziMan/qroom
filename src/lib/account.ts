@@ -11,7 +11,7 @@ export const getAccount = cache(async () => {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user || user.is_anonymous) redirect("/login");
 
   const [{ data: profile }, { data: wallet }] = await Promise.all([
     supabase.from("profiles").select("plan, plan_expires_at, full_name, email").eq("id", user.id).maybeSingle(),
