@@ -42,3 +42,12 @@ Listing-screenshot OCR, Turnstile, emails other than welcome, analytics charts (
 | Off-image rule: drop a box only when it lies entirely outside the photo | PRD's "합 < 5" would also drop real tiny controls such as LEDs; clampBox enforces the 15-unit minimum instead. |
 | Risk = max(Pass A risk, Pass C risk_hint) | PRD safety rule: when unsure, go up a level. |
 | Gemini thinking level LOW for Pass B | Box refinement needs little reasoning; re-check with the eval (`--skip-b` compares against no Pass B). |
+
+## Review and approval (PR 6)
+
+| Decision | Why |
+|---|---|
+| Restored the `@tailwindcss/turbopack` CSS loader in `next.config.ts` | PR 1 replaced create-next-app's config and dropped it, so Tailwind classes were not generated. `cacheComponents` / `partialPrefetching` from the template stay off for now: the dashboard reads cookies on every request; revisit with the guest pages' caching. |
+| Pin numbers drawn with the pixel font, composited by sharp | No font files needed on the server; the badge look gets redone in the design pass. |
+| Approving charges once and issues the QR once; re-publishing after edits re-renders pins only | Hosts fix things (e.g. a wrong label) without paying again or reprinting. |
+| Any edit clears `is_verified` on that label and stale translations | Translations are made from the approved English (PR 7). |

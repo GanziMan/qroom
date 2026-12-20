@@ -338,6 +338,11 @@ isOneToOne: false
             "adopt_anonymous_data":
 { Args: { "p_anon": string,"p_user": string }; Returns: number
                            },
+"approve_appliance":
+{ Args: { "p_appliance": string,"p_pins_path": string,"p_user": string }; Returns: {
+              "qr_code": string,"result": string
+            }[]
+                           },
 "begin_job":
 { Args: { "p_job": string }; Returns: boolean
                            },
@@ -378,6 +383,9 @@ isOneToOne: false
                            },
 "save_appliance_analysis":
 { Args: { "p_job": string,"p_result": Json }; Returns: undefined
+                           },
+"save_appliance_review":
+{ Args: { "p_appliance": string,"p_labels": Json,"p_name": string,"p_steps": Json,"p_user": string }; Returns: string
                            },
 "start_appliance_analysis":
 { Args: { "p_appliance": string,"p_global_daily_max"?: number,"p_ip_daily_max"?: number,"p_ip_hash"?: string,"p_mode": string,"p_user": string }; Returns: {

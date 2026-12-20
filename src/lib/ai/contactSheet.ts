@@ -1,49 +1,16 @@
 import sharp, { type OverlayOptions } from "sharp";
 import type { NormBox } from "./imageSize";
+import { pixelText } from "@/lib/render/pixelFont";
 
 /**
  * Pass C contact sheet: one tile per control, cropped from the working photo with some context,
- * and the control id drawn in a white band at the top. Ids are drawn from a tiny built-in
- * pixel font (rects only) so rendering needs no system fonts on the server.
+ * and the control id drawn in a white band at the top (pixel font: no system fonts needed).
  */
 
 const TILE = 240;
 const BAND = 34;
 const COLS = 4;
 const PAD = 0.35; // context around each box, as a share of the box size
-
-// 5x7 glyphs for the characters an id can contain.
-const GLYPHS: Record<string, string[]> = {
-  c: ["00000", "00000", "01110", "10000", "10000", "10001", "01110"],
-  "0": ["01110", "10001", "10011", "10101", "11001", "10001", "01110"],
-  "1": ["00100", "01100", "00100", "00100", "00100", "00100", "01110"],
-  "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
-  "3": ["11110", "00001", "00001", "01110", "00001", "00001", "11110"],
-  "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
-  "5": ["11111", "10000", "11110", "00001", "00001", "10001", "01110"],
-  "6": ["00110", "01000", "10000", "11110", "10001", "10001", "01110"],
-  "7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
-  "8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
-  "9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
-};
-
-/** SVG rects spelling `text` with the pixel font, `scale` px per dot. */
-export function pixelText(text: string, x: number, y: number, scale: number): string {
-  let out = "";
-  let cx = x;
-  for (const ch of text) {
-    const g = GLYPHS[ch];
-    if (g) {
-      g.forEach((row, ry) => {
-        for (let rx = 0; rx < 5; rx++) {
-          if (row[rx] === "1") out += `<rect x="${cx + rx * scale}" y="${y + ry * scale}" width="${scale}" height="${scale}"/>`;
-        }
-      });
-    }
-    cx += 6 * scale;
-  }
-  return out;
-}
 
 export type SheetItem = { id: string; box: NormBox };
 
